@@ -1117,7 +1117,7 @@
             const shade = shades[Math.floor(contrast / 256 * shades.length)];
             const colorChannel = (channel) => {
               const saturated = brightness + (pixels[pixel + channel] - brightness) * 1.6;
-                return Math.max(0, Math.min(255, Math.round(saturated * 0.92 / 32) * 32));
+              return Math.max(0, Math.min(255, Math.round(saturated * 0.65)));
             };
             const color = `rgb(${colorChannel(0)}, ${colorChannel(1)}, ${colorChannel(2)})`;
             if (color !== runColor) {
