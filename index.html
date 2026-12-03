@@ -553,8 +553,8 @@
       to { transform: translateY(-8px) rotate(12deg); }
     }
     @keyframes flame-flicker {
-      from { filter: brightness(.9); transform: translateX(-50%) rotate(-48deg) scale(.92); }
-      to { filter: brightness(1.15); transform: translateX(-50%) rotate(-42deg) scale(1.08); }
+      from { opacity: .9; transform: translateX(-50%) rotate(-48deg) scale(.92); }
+      to { opacity: 1; transform: translateX(-50%) rotate(-42deg) scale(1.08); }
     }
 
     @media (max-width: 760px) {
@@ -822,6 +822,8 @@
     let birthdaySequenceStarted = false;
     let countdownIsComplete = false;
     let birthdayCountdownInterval = null;
+    let portraitRenderKey = null;
+    let portraitResizeTimeout = null;
 
     const updateBirthdayCountdown = () => {
       if (countdownIsComplete) return;
@@ -1063,15 +1065,22 @@
     };
 
     const renderPortraitAsAscii = () => {
-      if (!portraitSource.complete || !portraitSource.naturalWidth) return;
+      if (asciiScreen.hidden || portraitAscii.hidden || !portraitSource.complete || !portraitSource.naturalWidth) return;
 
       try {
         const rotateForLandscape = window.innerWidth > window.innerHeight;
         const imageWidth = rotateForLandscape ? portraitSource.naturalHeight : portraitSource.naturalWidth;
         const imageHeight = rotateForLandscape ? portraitSource.naturalWidth : portraitSource.naturalHeight;
-        const columns = Math.min(240, Math.max(120, Math.floor(window.innerWidth / 3)));
+        const columns = Math.min(180, Math.max(80, Math.floor(window.innerWidth / 4)));
         const rows = Math.round(columns * imageHeight / imageWidth * 0.6);
         const fontSize = Math.min(window.innerWidth / (columns * 0.6), window.innerHeight / rows);
+        const renderKey = `${columns}x${rows}:${rotateForLandscape}`;
+        if (renderKey === portraitRenderKey) {
+          portraitAscii.style.fontSize = `${fontSize}px`;
+          startBirthdaySequence();
+          return;
+        }
+
         const canvas = document.createElement("canvas");
         canvas.width = columns;
         canvas.height = rows;
@@ -1108,7 +1117,7 @@
             const shade = shades[Math.floor(contrast / 256 * shades.length)];
             const colorChannel = (channel) => {
               const saturated = brightness + (pixels[pixel + channel] - brightness) * 1.6;
-              return Math.max(0, Math.min(255, Math.round(saturated * 0.92 / 16) * 16));
+                return Math.max(0, Math.min(255, Math.round(saturated * 0.92 / 32) * 32));
             };
             const color = `rgb(${colorChannel(0)}, ${colorChannel(1)}, ${colorChannel(2)})`;
             if (color !== runColor) {
@@ -1124,6 +1133,7 @@
         portraitAscii.textContent = "";
         portraitAscii.appendChild(art);
         portraitAscii.style.fontSize = `${fontSize}px`;
+        portraitRenderKey = renderKey;
         startBirthdaySequence();
       } catch (error) {
         console.error("Could not render the ASCII portrait.", error);
@@ -1138,7 +1148,10 @@
       portraitError.hidden = false;
     });
 
-    window.addEventListener("resize", renderPortraitAsAscii);
+    window.addEventListener("resize", () => {
+      window.clearTimeout(portraitResizeTimeout);
+      portraitResizeTimeout = window.setTimeout(renderPortraitAsAscii, 150);
+    });
 
     pinForm.addEventListener("submit", (event) => {
       event.preventDefault();
