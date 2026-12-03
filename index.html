@@ -18,6 +18,7 @@
 
     body {
       min-height: 100vh;
+      min-height: 100svh;
       margin: 0;
       background:
         radial-gradient(ellipse at 10% 12%, #ffe0d8 0, transparent 33%),
@@ -30,6 +31,7 @@
 
     .gate {
       min-height: 100vh;
+      min-height: 100svh;
       display: grid;
       place-items: center;
       padding: 1.25rem;
@@ -217,7 +219,7 @@
       inset: 0;
       display: grid;
       place-items: center;
-      overflow: hidden;
+      overflow: auto;
       background: #fff9f6;
     }
     .ascii-portrait {
@@ -241,12 +243,14 @@
       justify-content: center;
       gap: 1rem;
       padding: 1rem;
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
       background: #160e1b;
     }
     .birthday-video {
       display: block;
       width: min(100%, 1100px);
       max-height: calc(100vh - 2rem);
+      max-height: calc(100dvh - 2rem);
       object-fit: contain;
       border-radius: 14px;
       background: #000;
@@ -256,6 +260,7 @@
       position: relative;
       width: 100%;
       min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -566,6 +571,47 @@
       .surprise-options { grid-template-columns: 1fr; }
       .surprise-button { min-height: 0; display: flex; align-items: center; gap: 1rem; text-align: left; }
       .surprise-button .icon { margin: 0; }
+    }
+
+    @media (max-width: 480px) {
+      .gate { padding: .75rem; }
+      .gate-card { padding: clamp(1.25rem, 7vw, 2rem); border-radius: 22px; }
+      .countdown-units { gap: .3rem; }
+      .countdown-unit { padding: .55rem .1rem; }
+      .countdown-label { font-size: .58rem; }
+      .preview-access-button {
+        right: max(.75rem, env(safe-area-inset-right));
+        bottom: max(.75rem, env(safe-area-inset-bottom));
+      }
+      .preview-code-panel {
+        right: max(.75rem, env(safe-area-inset-right));
+        bottom: calc(max(.75rem, env(safe-area-inset-bottom)) + 2.75rem);
+        width: min(280px, calc(100vw - 1.5rem));
+      }
+      .birthday-page { width: calc(100% - 1rem); }
+      .hero { padding: clamp(1rem, 5vw, 1.5rem); border-radius: 22px; }
+      .portrait { min-height: clamp(190px, 58vw, 240px); }
+      .surprises { padding-top: 2rem; }
+      .surprise-panel { padding: 1.1rem; border-radius: 18px; }
+      .surprise-panel h2 { font-size: clamp(1.4rem, 6vw, 1.8rem); }
+      .note-content { padding: 1rem; }
+      .about-copy { line-height: 1.65; }
+      .birthday-scene { padding: 1rem .75rem; }
+      .birthday-scene h1 { font-size: clamp(1.65rem, 7vw, 2.5rem); }
+      .side-banner { padding: .6rem .35rem; letter-spacing: .06em; }
+      .cake-illustration { width: min(68vw, 300px); }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .birthday-scene {
+        justify-content: flex-start;
+        gap: .75rem;
+        padding-block: 1rem;
+      }
+      .cake-illustration { flex-basis: 210px; height: 210px; }
+      .cake-body { bottom: 18px; }
+      .cake-candles { bottom: 138px; }
+      .birthday-video { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); }
     }
 
     @media (prefers-reduced-motion: reduce) {
